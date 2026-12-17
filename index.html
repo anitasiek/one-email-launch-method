@@ -81,7 +81,7 @@
   .next h2{font-size:clamp(2rem,4.2vw,2.8rem);margin:2px 0 12px}
   .next .lead{font-size:1.1rem;max-width:640px}
   .cal-wrap{max-width:1000px;margin:34px auto 0;background:var(--white);border:2px solid var(--maroon);border-radius:18px;overflow:hidden}
-  .calendly-inline-widget{min-width:320px;height:700px}
+  .calendly-frame{display:block;width:100%;min-width:320px;height:700px;border:0}
   .cal-fallback{text-align:center;margin-top:22px;font-size:.95rem}
 
   /* ---------- What is The Uplevel ---------- */
@@ -113,7 +113,7 @@
     .video{border-width:3px;border-radius:12px;margin-left:-8px;margin-right:-8px}
     .next .head{flex-direction:column;gap:14px}
     .cal-wrap{border-radius:12px;margin-left:-8px;margin-right:-8px}
-    .calendly-inline-widget{height:1000px}
+    .calendly-frame{height:1000px}
     .uplevel{padding:52px 0 58px}
     .about{flex-direction:column-reverse;padding:28px 22px;gap:26px}
     .about .pic{flex:none;width:200px;height:200px}
@@ -164,7 +164,7 @@
       </div>
     </div>
     <div class="cal-wrap reveal">
-      <div class="calendly-inline-widget" id="calendly-embed" data-resize="true" data-url="https://calendly.com/d/d4jk-86m-cbf/the-uplevel-scale-session?hide_gdpr_banner=1&background_color=ffffff&text_color=6a1610&primary_color=6a1610"></div>
+      <iframe id="calendly-embed" class="calendly-frame" title="Book your Scale Session" src="about:blank" loading="lazy" allow="payment" frameborder="0"></iframe>
     </div>
     <p class="cal-fallback">Calendar not loading? <a class="js-cal-link" href="https://calendly.com/d/d4jk-86m-cbf/the-uplevel-scale-session" target="_blank" rel="noopener">Book your Scale Session here</a>.</p>
   </div>
@@ -259,12 +259,14 @@
   Object.entries(utm).forEach(([k,v]) => fallbackUrl.searchParams.set(k,v));
   document.querySelectorAll('.js-cal-link').forEach(a => a.href = fallbackUrl.toString());
 
-  // Standard Calendly embed: the booking calendar gets the UTM tags in its link
-  document.getElementById('calendly-embed').setAttribute('data-url', fallbackUrl.toString());
+  // Calendly embed (plain iframe): the booking calendar gets the UTM tags in its link
+  const embedUrl = new URL(fallbackUrl.toString());
+  embedUrl.searchParams.set('embed_domain', location.hostname || 'anitasiek.com');
+  embedUrl.searchParams.set('embed_type', 'Inline');
+  document.getElementById('calendly-embed').src = embedUrl.toString();
 
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold:.1});
   document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 </script>
-<script src="https://assets.calendly.com/assets/external/widget.js" async></script>
 </body>
 </html>
